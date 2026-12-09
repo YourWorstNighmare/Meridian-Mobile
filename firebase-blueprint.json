@@ -1,0 +1,165 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated Meridian browser account profile stored under /users/{userId}.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName", "email", "createdAt", "updatedAt"]
+    },
+    "SavedPassword": {
+      "title": "SavedPassword",
+      "description": "Website login credential saved in a user's cloud-synced Meridian Password Vault.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "siteHost": { "type": "string" },
+        "siteTitle": { "type": "string" },
+        "username": { "type": "string" },
+        "passwordValue": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "siteHost", "siteTitle", "username", "passwordValue", "notes", "createdAt", "updatedAt"]
+    },
+    "SyncedPreferences": {
+      "title": "SyncedPreferences",
+      "description": "Cross-platform browser appearance, search, and privacy configuration synced under /users/{userId}/sync/preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "themeMode": { "type": "string" },
+        "toolbarPosition": { "type": "string" },
+        "compactToolbar": { "type": "boolean" },
+        "searchEngine": { "type": "string" },
+        "trackerBlockingEnabled": { "type": "boolean" },
+        "httpsFirstEnabled": { "type": "boolean" },
+        "blockThirdPartyCookies": { "type": "boolean" },
+        "javaScriptEnabled": { "type": "boolean" },
+        "stripTrackingParams": { "type": "boolean" },
+        "sendGpcAndDnt": { "type": "boolean" },
+        "saveHistory": { "type": "boolean" },
+        "textZoom": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "themeMode",
+        "toolbarPosition",
+        "compactToolbar",
+        "searchEngine",
+        "trackerBlockingEnabled",
+        "httpsFirstEnabled",
+        "blockThirdPartyCookies",
+        "javaScriptEnabled",
+        "stripTrackingParams",
+        "sendGpcAndDnt",
+        "saveHistory",
+        "textZoom",
+        "updatedAt"
+      ]
+    },
+    "SyncedBookmark": {
+      "title": "SyncedBookmark",
+      "description": "Cross-platform bookmark synced under /users/{userId}/bookmarks/{bookmarkId}.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "url", "pinned", "createdAt", "updatedAt"]
+    },
+    "SyncedCustomRule": {
+      "title": "SyncedCustomRule",
+      "description": "Cross-platform custom host shield rule synced under /users/{userId}/customRules/{ruleId}.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "domain": { "type": "string" },
+        "action": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "domain", "action", "createdAt", "updatedAt"]
+    },
+    "SyncedHistoryItem": {
+      "title": "SyncedHistoryItem",
+      "description": "Opt-in standard-tab history entry synced under /users/{userId}/history/{historyId}.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "visitedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "url", "visitedAtMillis", "createdAt", "updatedAt"]
+    },
+    "SyncedDeviceSession": {
+      "title": "SyncedDeviceSession",
+      "description": "Active standard tabs published by a Meridian device (Android GeckoView or Desktop Gecko) for cross-device tab handoff.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "deviceName": { "type": "string" },
+        "platform": { "type": "string" },
+        "tabs": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "deviceName", "platform", "tabs", "updatedAt"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "schema": { "$ref": "#/entities/UserAccount" },
+        "description": "Per-user Meridian browser profile document."
+      },
+      {
+        "path": "/users/{userId}/passwords/{entryId}",
+        "schema": { "$ref": "#/entities/SavedPassword" },
+        "description": "Per-user saved website credentials synchronized across devices."
+      },
+      {
+        "path": "/users/{userId}/sync/preferences",
+        "schema": { "$ref": "#/entities/SyncedPreferences" },
+        "description": "Per-user synced browser configuration and privacy toggles."
+      },
+      {
+        "path": "/users/{userId}/bookmarks/{bookmarkId}",
+        "schema": { "$ref": "#/entities/SyncedBookmark" },
+        "description": "Per-user synced bookmarks and pinned quick dials."
+      },
+      {
+        "path": "/users/{userId}/customRules/{ruleId}",
+        "schema": { "$ref": "#/entities/SyncedCustomRule" },
+        "description": "Per-user synced custom host block/allow shield rules."
+      },
+      {
+        "path": "/users/{userId}/history/{historyId}",
+        "schema": { "$ref": "#/entities/SyncedHistoryItem" },
+        "description": "Opt-in per-user synced standard browsing history."
+      },
+      {
+        "path": "/users/{userId}/devices/{deviceId}",
+        "schema": { "$ref": "#/entities/SyncedDeviceSession" },
+        "description": "Per-device open standard tabs synced across Meridian platforms."
+      }
+    ]
+  }
+}

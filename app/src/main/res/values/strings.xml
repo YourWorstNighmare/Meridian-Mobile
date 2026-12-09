@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Meridian</string>
+    <string name="studio_name">WraithForge Studios</string>
+    <string name="network_name">WraithLink Network</string>
+    <string name="tagline">Privacy-first, customizable browsing</string>
+    <string name="search_hint">Search or enter address</string>
+    <string name="private_search_hint">Private tab — search or enter address</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_forward">Navigate forward</string>
+    <string name="cd_reload">Reload page</string>
+    <string name="cd_stop">Stop loading</string>
+    <string name="cd_tabs">Manage tabs</string>
+    <string name="cd_shield">Privacy shield and connection info</string>
+    <string name="cd_bookmark">Bookmark this page</string>
+    <string name="cd_menu">Browser menu</string>
+    <string name="cd_home">New tab home</string>
+    <string name="cd_shred">Shred browsing data</string>
+    <string name="cd_meridian_logo">Meridian raptor emblem</string>
+    <string name="cd_studio_banner">WraithForge Studios banner</string>
+</resources>

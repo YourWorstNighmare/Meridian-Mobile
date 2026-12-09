@@ -1,0 +1,293 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[A-Za-z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserAccount() {
+      return incoming().keys().hasOnly(['displayName', 'email', 'createdAt', 'updatedAt'])
+        && incoming().displayName is string
+        && incoming().displayName.size() <= 120
+        && incoming().email is string
+        && incoming().email.size() <= 254
+        && incoming().createdAt is timestamp
+        && incoming().createdAt <= request.time
+        && incoming().updatedAt is timestamp
+        && incoming().updatedAt <= request.time;
+    }
+
+    function isValidPasswordEntry(userId) {
+      return incoming().keys().hasOnly([
+          'userId',
+          'siteHost',
+          'siteTitle',
+          'username',
+          'passwordValue',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && incoming().userId is string
+        && incoming().userId == userId
+        && incoming().siteHost is string
+        && incoming().siteHost.size() >= 1
+        && incoming().siteHost.size() <= 253
+        && incoming().siteTitle is string
+        && incoming().siteTitle.size() >= 1
+        && incoming().siteTitle.size() <= 120
+        && incoming().username is string
+        && incoming().username.size() >= 1
+        && incoming().username.size() <= 254
+        && incoming().passwordValue is string
+        && incoming().passwordValue.size() >= 1
+        && incoming().passwordValue.size() <= 512
+        && incoming().notes is string
+        && incoming().notes.size() <= 500
+        && incoming().createdAt is timestamp
+        && incoming().createdAt <= request.time
+        && incoming().updatedAt is timestamp
+        && incoming().updatedAt <= request.time;
+    }
+
+    function isValidSyncPreferences(userId) {
+      return incoming().keys().hasOnly([
+          'userId',
+          'themeMode',
+          'toolbarPosition',
+          'compactToolbar',
+          'searchEngine',
+          'trackerBlockingEnabled',
+          'httpsFirstEnabled',
+          'blockThirdPartyCookies',
+          'javaScriptEnabled',
+          'stripTrackingParams',
+          'sendGpcAndDnt',
+          'saveHistory',
+          'textZoom',
+          'updatedAt'
+        ])
+        && incoming().userId is string
+        && incoming().userId == userId
+        && incoming().themeMode in ['OBSIDIAN', 'VOID', 'PAPER']
+        && incoming().toolbarPosition in ['BOTTOM', 'TOP']
+        && incoming().compactToolbar is bool
+        && incoming().searchEngine in ['DUCKDUCKGO', 'STARTPAGE', 'BRAVE', 'QWANT', 'WIKIPEDIA']
+        && incoming().trackerBlockingEnabled is bool
+        && incoming().httpsFirstEnabled is bool
+        && incoming().blockThirdPartyCookies is bool
+        && incoming().javaScriptEnabled is bool
+        && incoming().stripTrackingParams is bool
+        && incoming().sendGpcAndDnt is bool
+        && incoming().saveHistory is bool
+        && incoming().textZoom is int
+        && incoming().textZoom >= 75
+        && incoming().textZoom <= 175
+        && incoming().updatedAt is timestamp
+        && incoming().updatedAt <= request.time;
+    }
+
+    function isValidBookmark(userId) {
+      return incoming().keys().hasOnly(['userId', 'title', 'url', 'pinned', 'createdAt', 'updatedAt'])
+        && incoming().userId is string
+        && incoming().userId == userId
+        && incoming().title is string
+        && incoming().title.size() >= 1
+        && incoming().title.size() <= 160
+        && incoming().url is string
+        && incoming().url.size() >= 1
+        && incoming().url.size() <= 2048
+        && incoming().pinned is bool
+        && incoming().createdAt is timestamp
+        && incoming().createdAt <= request.time
+        && incoming().updatedAt is timestamp
+        && incoming().updatedAt <= request.time;
+    }
+
+    function isValidCustomRule(userId) {
+      return incoming().keys().hasOnly(['userId', 'domain', 'action', 'createdAt', 'updatedAt'])
+        && incoming().userId is string
+        && incoming().userId == userId
+        && incoming().domain is string
+        && incoming().domain.size() >= 1
+        && incoming().domain.size() <= 253
+        && incoming().action in ['BLOCK', 'ALLOW']
+        && incoming().createdAt is timestamp
+        && incoming().createdAt <= request.time
+        && incoming().updatedAt is timestamp
+        && incoming().updatedAt <= request.time;
+    }
+
+    function isValidHistoryItem(userId) {
+      return incoming().keys().hasOnly(['userId', 'title', 'url', 'visitedAtMillis', 'createdAt', 'updatedAt'])
+        && incoming().userId is string
+        && incoming().userId == userId
+        && incoming().title is string
+        && incoming().title.size() >= 1
+        && incoming().title.size() <= 160
+        && incoming().url is string
+        && incoming().url.size() >= 1
+        && incoming().url.size() <= 2048
+        && incoming().visitedAtMillis is int
+        && incoming().visitedAtMillis > 0
+        && incoming().createdAt is timestamp
+        && incoming().createdAt <= request.time
+        && incoming().updatedAt is timestamp
+        && incoming().updatedAt <= request.time;
+    }
+
+    function isValidDeviceSession(userId) {
+      return incoming().keys().hasOnly(['userId', 'deviceName', 'platform', 'tabs', 'updatedAt'])
+        && incoming().userId is string
+        && incoming().userId == userId
+        && incoming().deviceName is string
+        && incoming().deviceName.size() >= 1
+        && incoming().deviceName.size() <= 80
+        && incoming().platform is string
+        && incoming().platform.size() >= 1
+        && incoming().platform.size() <= 40
+        && incoming().tabs is list
+        && incoming().tabs.size() <= 25
+        && incoming().updatedAt is timestamp
+        && incoming().updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount();
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['displayName', 'email', 'updatedAt'])
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner(userId);
+
+      match /passwords/{entryId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && isValidPasswordEntry(userId);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && isValidPasswordEntry(userId)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['siteHost', 'siteTitle', 'username', 'passwordValue', 'notes', 'updatedAt'])
+          && incoming().createdAt == existing().createdAt
+          && incoming().userId == existing().userId;
+        allow delete: if isOwner(userId);
+      }
+
+      match /sync/{docId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && docId == 'preferences'
+          && isValidSyncPreferences(userId);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && docId == 'preferences'
+          && isValidSyncPreferences(userId)
+          && incoming().userId == existing().userId;
+        allow delete: if isOwner(userId);
+      }
+
+      match /bookmarks/{bookmarkId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(bookmarkId)
+          && isValidBookmark(userId);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(bookmarkId)
+          && isValidBookmark(userId)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['title', 'url', 'pinned', 'updatedAt'])
+          && incoming().createdAt == existing().createdAt
+          && incoming().userId == existing().userId;
+        allow delete: if isOwner(userId);
+      }
+
+      match /customRules/{ruleId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(ruleId)
+          && isValidCustomRule(userId);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(ruleId)
+          && isValidCustomRule(userId)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['domain', 'action', 'updatedAt'])
+          && incoming().createdAt == existing().createdAt
+          && incoming().userId == existing().userId;
+        allow delete: if isOwner(userId);
+      }
+
+      match /history/{historyId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(historyId)
+          && isValidHistoryItem(userId);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(historyId)
+          && isValidHistoryItem(userId)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['title', 'url', 'visitedAtMillis', 'updatedAt'])
+          && incoming().createdAt == existing().createdAt
+          && incoming().userId == existing().userId;
+        allow delete: if isOwner(userId);
+      }
+
+      match /devices/{deviceId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(deviceId)
+          && isValidDeviceSession(userId);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(deviceId)
+          && isValidDeviceSession(userId)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['deviceName', 'platform', 'tabs', 'updatedAt'])
+          && incoming().userId == existing().userId;
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "manifest_version": 2,
+  "name": "Meridian Bridge",
+  "version": "1.0",
+  "description": "Internal bridge for Meridian custom host rules, Reader View, and Password Vault autofill.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "meridian-bridge@wraithforge.studios"
+    }
+  },
+  "permissions": [
+    "nativeMessaging",
+    "tabs",
+    "webRequest",
+    "webRequestBlocking",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

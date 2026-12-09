@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="meridian_black">#FF000000</color>
+    <color name="meridian_obsidian">#FF0B0B0E</color>
+    <color name="meridian_white">#FFF5F5F7</color>
+    <color name="meridian_crimson">#FFE11D2E</color>
+</resources>

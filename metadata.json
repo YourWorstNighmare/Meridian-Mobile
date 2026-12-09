@@ -1,0 +1,6 @@
+{
+  "name": "Meridian",
+  "description": "A privacy-first, customizable browser by WraithForge Studios with a black, white, and crimson interface, real tracker blocking, HTTPS-first upgrades, and ephemeral tabs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
